@@ -1,0 +1,2125 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <meta name="theme-color" content="#0f5132">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>كراسة متابعة حفظ القرآن الكريم</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Cairo (UI) & Amiri (Quranic Text) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind Custom Theme -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        emeraldDeep: '#0f5132',
+                        emeraldMid: '#146c43',
+                        emeraldSoft: '#e8f5ee',
+                        goldWarm: '#c9a227',
+                        goldLight: '#f8f0d6',
+                        goldDark: '#9a7814',
+                        ivoryBg: '#fdfbf7',
+                    },
+                    fontFamily: {
+                        sans: ['Cairo', 'sans-serif'],
+                        serif: ['Amiri', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #fdfbf7;
+            color: #1f2937;
+            background-image: radial-gradient(rgba(201, 162, 39, 0.14) 1px, transparent 1px);
+            background-size: 22px 22px;
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
+        }
+
+        .font-amiri {
+            font-family: 'Amiri', serif;
+        }
+
+        .islamic-pattern {
+            background-image:
+                radial-gradient(circle at 25% 25%, rgba(201, 162, 39, 0.16) 2px, transparent 2.5px),
+                radial-gradient(circle at 75% 75%, rgba(201, 162, 39, 0.16) 2px, transparent 2.5px);
+            background-size: 28px 28px;
+        }
+
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-up {
+            animation: fadeSlideUp 0.3s ease-out forwards;
+        }
+
+        /* Custom sleek scrollbars */
+        .custom-scroll::-webkit-scrollbar {
+            height: 6px;
+            width: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: #f3efe4;
+            border-radius: 999px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #c9a227;
+            border-radius: 999px;
+        }
+
+        /* Mushaf Quranic Text Styling */
+        .mushaf-page-text {
+            font-family: 'Amiri', serif;
+            font-size: 1.65rem;
+            line-height: 2.6;
+            text-align: justify;
+            text-align-last: center;
+            color: #111827;
+        }
+        @media (min-width: 640px) {
+            .mushaf-page-text {
+                font-size: 1.9rem;
+                line-height: 2.75;
+            }
+        }
+        .ayah-span {
+            cursor: pointer;
+            border-radius: 0.45rem;
+            padding: 0.1rem 0.2rem;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+        .ayah-span:hover {
+            background-color: #f8f0d6;
+        }
+        .ayah-span.ayah-active {
+            background-color: #e8f5ee;
+            color: #0f5132;
+            box-shadow: 0 0 0 2px rgba(201, 162, 39, 0.55);
+        }
+        .ayah-number-ornament {
+            color: #9a7814;
+            font-weight: 700;
+            font-size: 0.85em;
+            margin: 0 0.2rem;
+            white-space: nowrap;
+        }
+
+        /* Print Stylesheet */
+        @media print {
+            body {
+                background: #ffffff !important;
+                background-image: none !important;
+                color: #000000 !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-break-avoid {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+            .print-clean-card {
+                box-shadow: none !important;
+                border: 1.5px solid #c9a227 !important;
+            }
+            #trackerScreen {
+                max-width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-goldLight selection:text-emeraldDeep">
+
+    <!-- Toast Notifications Container -->
+    <div id="toastContainer" class="fixed top-4 left-1/2 -translate-x-1/2 z-[60] w-[92%] max-w-md pointer-events-none flex flex-col gap-2 no-print"></div>
+
+    <!-- =================================================================== -->
+    <!-- SCREEN 1: ACTIVATION CODE GATE (شاشة كود التفعيل)                   -->
+    <!-- =================================================================== -->
+    <main id="activationScreen" class="hidden flex-1 flex items-center justify-center p-4 sm:p-6">
+        <div class="w-full max-w-md bg-white rounded-3xl shadow-xl border-2 border-goldWarm/40 overflow-hidden animate-fade-up">
+            <div class="bg-gradient-to-l from-emeraldDeep to-emeraldMid islamic-pattern text-white px-6 py-8 text-center relative">
+                <div class="absolute bottom-0 inset-x-0 h-1.5 bg-gradient-to-l from-goldDark via-goldWarm to-goldLight"></div>
+                <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-white/10 border border-goldWarm/60 flex items-center justify-center shadow-inner backdrop-blur-sm">
+                    <svg class="w-9 h-9 text-goldLight" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                        <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                    </svg>
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-bold font-amiri text-white tracking-wide mb-2">
+                    كراسة متابعة حفظ القرآن الكريم
+                </h1>
+                <p class="text-emerald-100 text-sm leading-relaxed">
+                    أدخل كود التفعيل الخاص بك لبدء رحلة الحفظ
+                </p>
+            </div>
+
+            <div class="p-6 sm:p-7 space-y-5">
+                <form id="activationForm" class="space-y-4" novalidate>
+                    <div>
+                        <label for="activationCodeInput" class="block text-sm font-bold text-emeraldDeep mb-2 text-center">
+                            كود التفعيل
+                        </label>
+                        <input
+                            type="text"
+                            id="activationCodeInput"
+                            dir="ltr"
+                            autocomplete="off"
+                            spellcheck="false"
+                            placeholder="XXXX-000"
+                            class="w-full px-4 py-3.5 rounded-2xl border-2 border-gray-200 focus:border-emeraldDeep focus:ring-4 focus:ring-emeraldDeep/10 outline-none transition bg-ivoryBg/70 text-center text-lg font-extrabold tracking-widest uppercase text-emeraldDeep placeholder:text-gray-400 placeholder:font-normal placeholder:tracking-normal"
+                        >
+                    </div>
+
+                    <div id="activationErrorBox" class="hidden rounded-2xl bg-red-50 border border-red-200 p-3.5 text-red-700 text-xs sm:text-sm font-semibold text-center leading-relaxed animate-fade-up">
+                        عذراً، كود التفعيل غير صحيح. تأكد من كتابة الكود بشكل صحيح أو تواصل معنا.
+                    </div>
+
+                    <div id="activationSuccessBox" class="hidden rounded-2xl bg-emeraldSoft border border-emeraldDeep/30 p-3.5 text-emeraldDeep text-xs sm:text-sm font-bold text-center leading-relaxed animate-fade-up">
+                        ✓ تم تفعيل الكراسة بنجاح! جاري تحويلك الآن...
+                    </div>
+
+                    <button
+                        type="submit"
+                        id="activateBtn"
+                        class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-l from-emeraldDeep to-emeraldMid hover:from-emeraldMid hover:to-emeraldDeep text-white font-bold text-base sm:text-lg shadow-lg shadow-emeraldDeep/20 transition transform active:scale-[0.98] flex items-center justify-center gap-2"
+                    >
+                        <span>تفعيل الكراسة</span>
+                        <span>🔑</span>
+                    </button>
+                </form>
+
+                <div class="relative flex items-center py-1">
+                    <div class="flex-grow border-t border-gray-200"></div>
+                    <span class="flex-shrink mx-3 text-xs text-gray-400 font-medium">أو</span>
+                    <div class="flex-grow border-t border-gray-200"></div>
+                </div>
+
+                <a
+                    href="https://wa.me/201113588566?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%A7%D9%84%D8%AD%D8%B5%D9%88%D9%84%20%D8%B9%D9%84%D9%89%20%D9%83%D9%88%D8%AF%20%D8%AA%D9%81%D8%B9%D9%8A%D9%84%20%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%20%D9%83%D8%B1%D8%A7%D8%B3%D8%A9%20%D9%85%D8%AA%D8%A7%D8%A8%D8%B9%D8%A9%20%D8%AD%D9%81%D8%B8%20%D8%A7%D9%84%D9%82%D8%B1%D8%A2%D9%86%20%D8%A7%D9%84%D9%83%D8%B1%D9%8A%D9%85"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="w-full py-3.5 px-4 rounded-2xl bg-[#25D366]/10 hover:bg-[#25D366]/20 border border-[#25D366]/40 text-[#128C7E] font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2 text-center"
+                >
+                    <svg class="w-5 h-5 shrink-0 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zm-3.423-14.416c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm.029 18.88c-1.161 0-2.305-.292-3.318-.844l-3.677.964.984-3.595c-.607-1.052-.927-2.246-.926-3.468.001-3.825 3.113-6.937 6.937-6.937 1.856.001 3.598.723 4.907 2.034 1.31 1.311 2.031 3.054 2.03 4.908-.001 3.825-3.113 6.938-6.937 6.938z"/>
+                    </svg>
+                    <span>ليس لديك كود؟ اطلب كود التفعيل عبر واتساب</span>
+                </a>
+            </div>
+        </div>
+    </main>
+
+    <!-- =================================================================== -->
+    <!-- SCREEN 2: PLAN SETUP FORM (إعداد خطة حفظ جديدة / تعديل خطة)         -->
+    <!-- =================================================================== -->
+    <main id="setupScreen" class="hidden flex-1 flex items-center justify-center p-4 sm:p-6">
+        <div class="w-full max-w-xl bg-white rounded-3xl shadow-xl border-2 border-goldWarm/35 overflow-hidden animate-fade-up">
+            <div class="bg-gradient-to-l from-emeraldDeep to-emeraldMid islamic-pattern text-white p-6 sm:p-7 text-center relative">
+                <div class="absolute bottom-0 inset-x-0 h-1 bg-gradient-to-l from-goldDark via-goldWarm to-goldLight"></div>
+                <span id="setupBadgeTitle" class="inline-block px-3.5 py-1 rounded-full bg-goldWarm/25 border border-goldWarm/60 text-goldLight text-xs font-bold mb-2.5">
+                    ✨ إعداد خطة حفظ جديدة
+                </span>
+                <h1 class="text-2xl sm:text-3xl font-bold font-amiri text-white mb-1.5">
+                    كراسة متابعة حفظ القرآن الكريم
+                </h1>
+                <p class="text-emerald-100 text-xs sm:text-sm max-w-md mx-auto">
+                    أدخل بيانات الحافظ لتصميم جدول متابعة تفاعلي مع المصحف وقراءة الشيخ الحصري المعلم
+                </p>
+            </div>
+
+            <form id="setupForm" class="p-6 sm:p-7 space-y-5" novalidate>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="sm:col-span-2">
+                        <label for="inputName" class="block text-sm font-bold text-emeraldDeep mb-1.5">
+                            اسم الحافظ <span class="text-red-500">*</span>
+                        </label>
+                        <input
+                            type="text"
+                            id="inputName"
+                            required
+                            placeholder="مثال: عبد الرحمن أحمد"
+                            class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:border-emeraldDeep focus:ring-2 focus:ring-emeraldDeep/20 outline-none transition bg-ivoryBg/50 text-gray-800 font-medium"
+                        >
+                    </div>
+                    <div>
+                        <label for="inputAge" class="block text-sm font-bold text-emeraldDeep mb-1.5">
+                            السن
+                        </label>
+                        <input
+                            type="number"
+                            id="inputAge"
+                            min="4"
+                            max="120"
+                            placeholder="مثال: 16"
+                            class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:border-emeraldDeep focus:ring-2 focus:ring-emeraldDeep/20 outline-none transition bg-ivoryBg/50 text-gray-800 font-medium"
+                        >
+                    </div>
+                </div>
+
+                <div>
+                    <label for="inputScope" class="block text-sm font-bold text-emeraldDeep mb-1.5">
+                        نطاق الخطة
+                    </label>
+                    <select
+                        id="inputScope"
+                        class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:border-emeraldDeep focus:ring-2 focus:ring-emeraldDeep/20 outline-none transition bg-ivoryBg/50 text-gray-800 font-medium"
+                    >
+                        <option value="30">المصحف كاملاً - 30 جزء (604 صفحة)</option>
+                        <option value="5">5 أجزاء (100 صفحة)</option>
+                        <option value="3">3 أجزاء (60 صفحة)</option>
+                        <option value="1">جزء واحد (20 صفحة)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-bold text-emeraldDeep mb-2">
+                        اتجاه الحفظ
+                    </label>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="direction" value="baqara" checked class="peer sr-only">
+                            <div class="p-3.5 rounded-2xl border-2 border-gray-200 peer-checked:border-emeraldDeep peer-checked:bg-emeraldSoft/70 transition flex items-center gap-3">
+                                <span class="text-2xl">📖</span>
+                                <div>
+                                    <div class="font-bold text-sm text-emeraldDeep">من سورة البقرة</div>
+                                    <div class="text-xs text-gray-500">يبدأ من ص 2 تصاعدياً</div>
+                                </div>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="direction" value="nas" class="peer sr-only">
+                            <div class="p-3.5 rounded-2xl border-2 border-gray-200 peer-checked:border-emeraldDeep peer-checked:bg-emeraldSoft/70 transition flex items-center gap-3">
+                                <span class="text-2xl">🌙</span>
+                                <div>
+                                    <div class="font-bold text-sm text-emeraldDeep">من سورة الناس</div>
+                                    <div class="text-xs text-gray-500">يبدأ من ص 604 تنازلياً</div>
+                                </div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="inputRate" class="block text-sm font-bold text-emeraldDeep mb-1.5">
+                            المعدل اليومي
+                        </label>
+                        <select
+                            id="inputRate"
+                            class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:border-emeraldDeep focus:ring-2 focus:ring-emeraldDeep/20 outline-none transition bg-ivoryBg/50 text-gray-800 font-medium"
+                        >
+                            <option value="5lines">5 سطور (ثلث صفحة)</option>
+                            <option value="half" selected>نصف صفحة</option>
+                            <option value="one">صفحة كاملة</option>
+                            <option value="two">صفحتان</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="inputStartDate" class="block text-sm font-bold text-emeraldDeep mb-1.5">
+                            تاريخ البداية
+                        </label>
+                        <input
+                            type="date"
+                            id="inputStartDate"
+                            required
+                            class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:border-emeraldDeep focus:ring-2 focus:ring-emeraldDeep/20 outline-none transition bg-ivoryBg/50 text-gray-800 font-medium"
+                        >
+                    </div>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-goldLight/60 border border-goldWarm/40 flex flex-wrap items-center justify-between gap-2 text-sm">
+                    <div class="flex items-center gap-2 text-emeraldDeep font-semibold">
+                        <span>🗓️</span>
+                        <span>ملخص المدة المتوقعة:</span>
+                    </div>
+                    <div id="setupPreviewText" class="font-extrabold text-emeraldDeep">
+                        جاري الحساب...
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-3 pt-1">
+                    <button
+                        type="submit"
+                        id="setupSubmitBtn"
+                        class="flex-1 py-3.5 px-6 rounded-2xl bg-gradient-to-l from-emeraldDeep to-emeraldMid hover:from-emeraldMid hover:to-emeraldDeep text-white font-bold text-base sm:text-lg shadow-lg shadow-emeraldDeep/20 transition transform active:scale-[0.98] flex items-center justify-center gap-2"
+                    >
+                        <span>إنشاء كراسة المتابعة</span>
+                        <span>✨</span>
+                    </button>
+                    <button
+                        type="button"
+                        id="cancelSetupBtn"
+                        class="hidden py-3.5 px-5 rounded-2xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-sm transition"
+                    >
+                        إلغاء والرجوع
+                    </button>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <!-- =================================================================== -->
+    <!-- SCREEN 3: MAIN INTERACTIVE TRACKER (لوحة المتابعة وتعدد الخطط)      -->
+    <!-- =================================================================== -->
+    <div id="trackerScreen" class="hidden flex-1 w-full max-w-4xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5">
+
+        <!-- 0. MULTI-PLAN SWITCHER BAR (شريط التبديل بين الخطط) -->
+        <nav class="bg-white rounded-2xl shadow-sm border-2 border-goldWarm/35 p-3 sm:p-3.5 no-print" aria-label="خطط الحفظ">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                <div class="flex items-center gap-2 text-xs sm:text-sm font-bold text-emeraldDeep">
+                    <span>📚</span>
+                    <span>الخطط المحفوظة</span>
+                    <span id="plansCountBadge" class="px-2 py-0.5 rounded-full bg-emeraldSoft text-emeraldDeep text-[11px] font-extrabold">1</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <button
+                        type="button"
+                        id="addNewPlanBtn"
+                        class="px-3 py-1.5 rounded-xl bg-emeraldDeep hover:bg-emeraldMid text-white text-xs font-bold transition shadow-sm flex items-center gap-1"
+                    >
+                        <span>+ خطة جديدة</span>
+                    </button>
+                    <button
+                        type="button"
+                        id="deletePlanBtn"
+                        title="حذف الخطة الحالية"
+                        class="px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-xs font-bold transition flex items-center gap-1"
+                    >
+                        <span>🗑️</span>
+                        <span class="hidden sm:inline">حذف الخطة</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Horizontal Plan Pills -->
+            <div id="planSwitcherPills" class="custom-scroll flex items-center gap-2 overflow-x-auto pb-1">
+                <!-- Plan pills injected dynamically -->
+            </div>
+        </nav>
+
+        <!-- 1. TOP HEADER & OVERALL PROGRESS -->
+        <header class="bg-white rounded-3xl shadow-md border-2 border-goldWarm/30 overflow-hidden print-clean-card">
+            <div class="bg-gradient-to-l from-emeraldDeep to-emeraldMid islamic-pattern text-white p-5 sm:p-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="space-y-1.5">
+                        <div class="inline-flex items-center gap-1.5 text-goldLight text-xs font-bold">
+                            <span>📖</span>
+                            <span>كراسة متابعة حفظ القرآن الكريم</span>
+                        </div>
+                        <h1 id="trackerLearnerName" class="text-2xl sm:text-3xl font-bold font-amiri text-white">
+                            الحافظ: ...
+                        </h1>
+                        <div id="trackerPlanBadge" class="inline-flex flex-wrap items-center gap-2 px-3 py-1 rounded-full bg-white/15 border border-goldWarm/40 text-xs text-emerald-50 font-semibold">
+                            <!-- Filled dynamically -->
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2 no-print">
+                        <button
+                            type="button"
+                            id="printStageBtn"
+                            class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/30 text-white text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5"
+                        >
+                            <span>🖨️</span>
+                            <span>طباعة المرحلة</span>
+                        </button>
+                        <button
+                            type="button"
+                            id="editPlanBtn"
+                            class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-goldWarm hover:bg-goldDark text-white text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 shadow-sm"
+                        >
+                            <span>⚙️</span>
+                            <span>تعديل الخطة</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Overall Progress Bar -->
+            <div class="p-4 sm:p-5 bg-white space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
+                    <span class="font-bold text-emeraldDeep">التقدم العام في الخطة</span>
+                    <div class="flex items-center gap-3">
+                        <span id="overallDaysText" class="text-xs sm:text-sm font-bold text-gray-600 bg-ivoryBg px-3 py-1 rounded-full border border-goldWarm/30">
+                            0 / 0 يوم
+                        </span>
+                        <span id="overallPercentText" class="text-base sm:text-lg font-extrabold text-emeraldDeep">
+                            0%
+                        </span>
+                    </div>
+                </div>
+                <div class="w-full h-3.5 bg-gray-100 rounded-full overflow-hidden border border-gray-200">
+                    <div id="overallProgressBar" class="h-full bg-gradient-to-l from-goldWarm via-emeraldMid to-emeraldDeep rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+        </header>
+
+        <!-- 2. HORIZONTAL SCROLLABLE STAGE SELECTOR TABS -->
+        <section class="bg-white rounded-2xl shadow-sm border border-goldWarm/30 p-3 sm:p-4 space-y-2.5 no-print">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+                <span class="font-bold text-emeraldDeep flex items-center gap-1.5">
+                    <span>🗂️</span>
+                    <span>مراحل الكراسة</span>
+                </span>
+                <span id="stageRangeLabel" class="text-xs font-bold text-goldDark bg-goldLight/70 px-3 py-1 rounded-full border border-goldWarm/30">
+                    ...
+                </span>
+            </div>
+            <div id="stageTabsContainer" class="custom-scroll flex items-center gap-2 overflow-x-auto pb-2 pt-0.5 scroll-smooth">
+                <!-- Stage tabs injected dynamically -->
+            </div>
+        </section>
+
+        <!-- 3. ENCOURAGING MESSAGE CARD -->
+        <section class="relative rounded-3xl overflow-hidden shadow-md border-2 border-goldWarm bg-gradient-to-br from-emeraldDeep via-emeraldMid to-emeraldDeep islamic-pattern text-white p-5 sm:p-7 print-break-avoid print-clean-card">
+            <div class="absolute top-1.5 right-3 text-goldWarm/35 text-4xl font-amiri select-none pointer-events-none">﴿</div>
+            <div class="absolute bottom-1.5 left-3 text-goldWarm/35 text-4xl font-amiri select-none pointer-events-none">﴾</div>
+            <div class="relative z-10 text-center space-y-2.5">
+                <div id="encouragementBadge" class="inline-flex items-center gap-1.5 px-4 py-1 rounded-full bg-goldWarm/25 border border-goldWarm/70 text-goldLight text-xs sm:text-sm font-bold">
+                    ✨ الكلمة التشجيعية للمرحلة 1
+                </div>
+                <p id="encouragementText" class="font-amiri text-xl sm:text-2xl leading-relaxed sm:leading-loose text-white max-w-2xl mx-auto">
+                    <!-- Personalized message -->
+                </p>
+            </div>
+        </section>
+
+        <!-- 4. STAGE COMPLETION BANNER -->
+        <div id="stageCompleteBanner" class="hidden rounded-2xl bg-gradient-to-l from-goldLight via-amber-50 to-goldLight border-2 border-goldWarm p-4 sm:p-5 text-center shadow-sm animate-fade-up print-break-avoid">
+            <p id="stageCompleteMessage" class="font-amiri text-lg sm:text-xl font-bold text-emeraldDeep"></p>
+        </div>
+
+        <!-- 5. DAILY TRACKING CARDS -->
+        <section id="daysListContainer" class="space-y-4">
+            <!-- Daily cards injected dynamically -->
+        </section>
+
+        <!-- 6. STAGE NOTES CARD -->
+        <section class="bg-white rounded-3xl shadow-md border-2 border-goldWarm/30 p-5 sm:p-6 space-y-3 print-break-avoid print-clean-card">
+            <div class="flex items-center justify-between gap-2">
+                <label for="stageNotesTextarea" id="stageNotesTitle" class="text-base sm:text-lg font-bold font-amiri text-emeraldDeep flex items-center gap-2">
+                    <span>✍️</span>
+                    <span>ملاحظات وتأملات المرحلة 1</span>
+                </label>
+                <span id="notesSavedIndicator" class="text-[11px] font-bold text-emeraldMid bg-emeraldSoft px-2.5 py-1 rounded-full no-print">
+                    حفظ تلقائي ✓
+                </span>
+            </div>
+            <textarea
+                id="stageNotesTextarea"
+                rows="3"
+                placeholder="اكتب هنا ملاحظاتك، الآيات المتشابهة التي تحتاج لتكرار، أو شعورك بإنجاز هذه المرحلة..."
+                class="w-full p-3.5 rounded-2xl border border-gray-300 focus:border-emeraldDeep focus:ring-2 focus:ring-emeraldDeep/20 outline-none transition bg-ivoryBg/60 text-sm text-gray-800 leading-relaxed resize-y"
+            ></textarea>
+        </section>
+
+        <!-- Bottom Stage Navigation -->
+        <div class="flex items-center justify-between gap-3 pt-1 pb-6 no-print">
+            <button
+                type="button"
+                id="prevStageBtn"
+                class="px-5 py-3 rounded-2xl bg-white hover:bg-goldLight/60 border border-goldWarm/40 text-emeraldDeep font-bold text-sm shadow-sm transition disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+                → المرحلة السابقة
+            </button>
+            <button
+                type="button"
+                id="nextStageBtn"
+                class="px-5 py-3 rounded-2xl bg-emeraldDeep hover:bg-emeraldMid text-white font-bold text-sm shadow-sm transition disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+                المرحلة التالية ←
+            </button>
+        </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- MODAL 1: DELETE PLAN CONFIRMATION (تأكيد حذف الخطة - بديل confirm)   -->
+    <!-- =================================================================== -->
+    <div id="deleteConfirmModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+        <div class="w-full max-w-sm bg-white rounded-3xl shadow-2xl border-2 border-red-200 p-6 text-center space-y-4 animate-fade-up">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-red-50 text-red-600 flex items-center justify-center text-2xl">
+                🗑️
+            </div>
+            <h2 class="text-lg font-bold text-gray-900">تأكيد حذف الخطة</h2>
+            <p id="deleteConfirmText" class="text-sm text-gray-600 leading-relaxed">
+                هل أنت متأكد من حذف هذه الخطة وجميع أيام الإنجاز المسجلة بها؟ لا يمكن التراجع عن هذا الإجراء.
+            </p>
+            <div class="flex items-center gap-3 pt-2">
+                <button
+                    type="button"
+                    id="confirmDeleteBtn"
+                    class="flex-1 py-3 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-sm transition"
+                >
+                    نعم، احذف الخطة
+                </button>
+                <button
+                    type="button"
+                    id="cancelDeleteBtn"
+                    class="flex-1 py-3 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-sm transition"
+                >
+                    إلغاء
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- MODAL 2: INTERACTIVE MUSHAF VIEWER & AL-HUSARY AUDIO PLAYER         -->
+    <!-- =================================================================== -->
+    <div id="mushafModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 no-print">
+        <div class="w-full max-w-3xl h-[94vh] max-h-[900px] bg-ivoryBg rounded-3xl shadow-2xl border-2 border-goldWarm flex flex-col overflow-hidden animate-fade-up">
+
+            <!-- Modal Top Header -->
+            <div class="bg-gradient-to-l from-emeraldDeep to-emeraldMid islamic-pattern text-white px-4 sm:px-6 py-3.5 flex items-center justify-between gap-2 shrink-0 border-b-2 border-goldWarm">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="text-xl sm:text-2xl shrink-0">📖</span>
+                    <div class="min-w-0">
+                        <h2 id="mushafModalTitle" class="font-amiri text-lg sm:text-xl font-bold text-white truncate">
+                            المصحف الشريف — صفحة 1
+                        </h2>
+                        <p id="mushafModalSubtitle" class="text-[11px] sm:text-xs text-goldLight truncate">
+                            اضغط على أي آية للاستماع بصوت الشيخ الحصري (المعلم)
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0">
+                    <a
+                        id="mushafExternalLink"
+                        href="https://quran.com/page/1"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="hidden sm:inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition border border-white/25"
+                    >
+                        <span>Quran.com</span>
+                        <span>↗</span>
+                    </a>
+                    <button
+                        type="button"
+                        id="closeMushafBtn"
+                        aria-label="إغلاق المصحف"
+                        class="w-9 h-9 rounded-xl bg-white/15 hover:bg-red-500/80 text-white font-bold text-lg flex items-center justify-center transition"
+                    >
+                        ✕
+                    </button>
+                </div>
+            </div>
+
+            <!-- Page Navigation Bar -->
+            <div class="bg-goldLight/60 border-b border-goldWarm/30 px-3 sm:px-5 py-2 flex items-center justify-between gap-2 shrink-0">
+                <button
+                    type="button"
+                    id="mushafPrevPageBtn"
+                    class="px-3 py-1.5 rounded-xl bg-white hover:bg-emeraldSoft border border-goldWarm/40 text-emeraldDeep text-xs sm:text-sm font-bold transition disabled:opacity-40"
+                >
+                    → الصفحة السابقة
+                </button>
+                <div class="flex items-center gap-2">
+                    <span id="mushafPageIndicator" class="text-xs sm:text-sm font-extrabold text-emeraldDeep bg-white px-3.5 py-1 rounded-full border border-goldWarm/40 shadow-sm">
+                        ص 1 / 604
+                    </span>
+                </div>
+                <button
+                    type="button"
+                    id="mushafNextPageBtn"
+                    class="px-3 py-1.5 rounded-xl bg-white hover:bg-emeraldSoft border border-goldWarm/40 text-emeraldDeep text-xs sm:text-sm font-bold transition disabled:opacity-40"
+                >
+                    الصفحة التالية ←
+                </button>
+            </div>
+
+            <!-- Scrollable Mushaf Page Content -->
+            <div id="mushafBodyScroll" class="flex-1 overflow-y-auto custom-scroll p-4 sm:p-7">
+                <!-- Loading State -->
+                <div id="mushafLoadingState" class="hidden flex flex-col items-center justify-center py-16 text-center space-y-3">
+                    <div class="w-10 h-10 border-4 border-goldWarm/30 border-t-emeraldDeep rounded-full animate-spin"></div>
+                    <p class="text-sm font-bold text-emeraldDeep">جاري تحميل آيات الصفحة من المصحف...</p>
+                </div>
+
+                <!-- Error State -->
+                <div id="mushafErrorState" class="hidden flex flex-col items-center justify-center py-12 text-center space-y-4">
+                    <div class="text-4xl">📡</div>
+                    <p class="text-sm font-bold text-red-700 max-w-sm">
+                        تعذر تحميل نص الصفحة حالياً. تأكد من اتصالك بالإنترنت أو افتح الصفحة مباشرة عبر موقع Quran.com.
+                    </p>
+                    <div class="flex flex-wrap items-center justify-center gap-2">
+                        <button
+                            type="button"
+                            id="mushafRetryBtn"
+                            class="px-4 py-2 rounded-xl bg-emeraldDeep text-white text-xs font-bold hover:bg-emeraldMid transition"
+                        >
+                            🔄 إعادة المحاولة
+                        </button>
+                        <a
+                            id="mushafErrorFallbackLink"
+                            href="https://quran.com/page/1"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="px-4 py-2 rounded-xl bg-goldWarm text-white text-xs font-bold hover:bg-goldDark transition"
+                        >
+                            📖 فتح الصفحة على Quran.com ↗
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Authentic Mushaf Frame -->
+                <div id="mushafPageFrame" class="hidden bg-white rounded-3xl border-2 border-goldWarm/60 shadow-inner p-4 sm:p-7 relative">
+                    <div id="mushafContentContainer" class="space-y-4">
+                        <!-- Surah headers, Bismillah, and clickable ayahs rendered here -->
+                    </div>
+                    <div class="mt-6 pt-3 border-t border-goldWarm/30 flex items-center justify-between text-xs text-gray-500">
+                        <span id="mushafFooterMeta">المصحف الشريف</span>
+                        <a
+                            id="mushafMobileExternalLink"
+                            href="https://quran.com/page/1"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="text-emeraldDeep font-bold hover:underline"
+                        >
+                            فتح في Quran.com ↗
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Built-in Sheikh Al-Husary Al-Mu'allim Audio Player Bar -->
+            <div class="bg-white border-t-2 border-goldWarm/50 px-3 sm:px-5 py-3 shrink-0 shadow-[0_-4px_12px_rgba(0,0,0,0.05)]">
+                <div class="flex flex-col gap-2.5">
+                    <!-- Reciter Info & Status -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="w-7 h-7 rounded-full bg-emeraldSoft text-emeraldDeep flex items-center justify-center font-bold shrink-0">🎧</span>
+                            <div class="min-w-0">
+                                <div class="font-bold text-emeraldDeep truncate">الشيخ محمود خليل الحصري (المصحف المعلم)</div>
+                                <div id="audioStatusText" class="text-[11px] text-gray-500 truncate">جاهز للتشغيل — اضغط تشغيل الصفحة أو اختر آية</div>
+                            </div>
+                        </div>
+
+                        <!-- Repeat Selector (1x, 3x, 5x) -->
+                        <div class="flex items-center gap-1 bg-ivoryBg p-1 rounded-xl border border-goldWarm/30 shrink-0">
+                            <span class="text-[11px] font-bold text-gray-600 px-1.5">تكرار الآية:</span>
+                            <button type="button" data-repeat="1" class="repeat-btn px-2.5 py-1 rounded-lg text-xs font-extrabold transition bg-emeraldDeep text-white">1×</button>
+                            <button type="button" data-repeat="3" class="repeat-btn px-2.5 py-1 rounded-lg text-xs font-extrabold transition text-gray-600 hover:bg-goldLight">3×</button>
+                            <button type="button" data-repeat="5" class="repeat-btn px-2.5 py-1 rounded-lg text-xs font-extrabold transition text-gray-600 hover:bg-goldLight">5×</button>
+                        </div>
+                    </div>
+
+                    <!-- Transport Controls -->
+                    <div class="flex items-center justify-center gap-2 sm:gap-3">
+                        <button
+                            type="button"
+                            id="audioPrevAyahBtn"
+                            title="الآية السابقة"
+                            class="px-3.5 py-2.5 rounded-xl bg-ivoryBg hover:bg-goldLight border border-goldWarm/40 text-emeraldDeep font-bold text-xs sm:text-sm transition disabled:opacity-40"
+                        >
+                            ⏮ السابقة
+                        </button>
+
+                        <button
+                            type="button"
+                            id="audioPlayPauseBtn"
+                            class="flex-1 max-w-xs py-2.5 px-5 rounded-xl bg-gradient-to-l from-emeraldDeep to-emeraldMid hover:from-emeraldMid hover:to-emeraldDeep text-white font-bold text-xs sm:text-sm shadow-md transition flex items-center justify-center gap-2"
+                        >
+                            <span id="audioPlayIcon">▶</span>
+                            <span id="audioPlayLabel">تشغيل الصفحة</span>
+                        </button>
+
+                        <button
+                            type="button"
+                            id="audioNextAyahBtn"
+                            title="الآية التالية"
+                            class="px-3.5 py-2.5 rounded-xl bg-ivoryBg hover:bg-goldLight border border-goldWarm/40 text-emeraldDeep font-bold text-xs sm:text-sm transition disabled:opacity-40"
+                        >
+                            التالية ⏭
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="text-center py-4 px-4 text-xs text-gray-500 no-print">
+        اللهم اجعل القرآن العظيم ربيع قلوبنا ونور صدورنا وجلاء أحزاننا 🤍
+    </footer>
+
+    <!-- =================================================================== -->
+    <!-- APPLICATION LOGIC (JAVASCRIPT)                                      -->
+    <!-- =================================================================== -->
+    <script>
+        (function () {
+            'use strict';
+
+            // =================================================================
+            // 1. CONFIGURATION & CONSTANTS
+            // =================================================================
+            const VALID_CODES = [
+                'HIFZ-2026', 'HIFZ-101', 'HIFZ-102', 'HIFZ-103', 'HIFZ-104', 'HIFZ-105',
+                'HIFZ-106', 'HIFZ-107', 'HIFZ-108', 'HIFZ-109', 'HIFZ-110',
+                'QURAN-501', 'QURAN-502', 'QURAN-503', 'QURAN-504', 'QURAN-505',
+                'NOUR-701', 'NOUR-702', 'NOUR-703', 'NOUR-704', 'NOUR-705'
+            ];
+
+            const ACTIVATION_STORAGE_KEY = 'quran_tracker_activation_v1';
+            const MULTI_PLANS_STORAGE_KEY = 'quran_tracker_multi_v2';
+            const LEGACY_PLAN_STORAGE_KEY = 'quran_tracker_data_v1';
+
+            const DAYS_PER_STAGE = 10;
+
+            const SCOPE_PAGES = {
+                30: 604,
+                5: 100,
+                3: 60,
+                1: 20
+            };
+
+            const RATE_CONFIG = {
+                '5lines': { label: '5 سطور يومياً', pagesPerDay: 1 / 3 },
+                'half':   { label: 'نصف صفحة يومياً', pagesPerDay: 0.5 },
+                'one':    { label: 'صفحة كاملة يومياً', pagesPerDay: 1 },
+                'two':    { label: 'صفحتان يومياً', pagesPerDay: 2 }
+            };
+
+            const STAGE_MESSAGES = [
+                "يا {name}، هنيئاً لك هذه البداية المباركة! قال ﷺ: «خيركم من تعلّم القرآن وعلّمه». استعن بالله وجدّد نيتك، فكل حرف تتلوه لك به حسنة والحسنة بعشر أمثالها.",
+                "أحسنت يا {name}! تذكّر أن أحب الأعمال إلى الله أدومها وإن قلّ، فاثبت على وردك اليومي ولا تستعجل؛ فالقليل الدائم يبني حفظاً راسخاً كالجبال.",
+                "بارك الله في همتك يا {name}! كلما شعرت ببعض المشقة فتذكّر أن الذي يقرأ القرآن وهو عليه شاقٌّ له أجران، ومجاهدتك اليوم هي نورك ورفعتك غداً.",
+                "يا {name}، أنت الآن تسير في ركب أهل الله وخاصته! احرص على وقت البكور بعد الفجر، ففي ساعات الصباح الأولى بركةٌ وصفاء ذهنٍ يعينان على التثبيت.",
+                "ما شاء الله عليك يا {name}! المراجعة هي روح الحفظ وحصنه الحصين، فاجعل عنايتك بتثبيت القديم كعنايتك بالجديد، فالمتعاهد لقرآنه يثبّت الله في قلبه النور.",
+                "استمر يا {name} ولا تلتفت للوراء! المسافة نحو الختم تقصر مع كل صفحة تُتمّها، وكل علامة إنجاز تضعها هي انتصار حقيقي على الكسل والفتور.",
+                "يا {name}، القرآن صاحبٌ وفيّ، كلما أعطيته من وقتك وقلبك، أفاض عليك من السكينة والبركة والتوفيق في سائر شؤون حياتك.",
+                "بوركت خطواتك يا {name}! إذا تعثرت يوماً فلا تنقطع، بل استعن بالله وانهض وأكمل مسيرتك؛ فالحافظ المتقن هو من لا يستسلم أبداً للفتور.",
+                "يا {name}، تخيّل ذلك اليوم العظيم حين يُقال لك: «اقرأ وارتقِ ورتّل كما كنت ترتّل في الدنيا». هذه المرحلة درجة جديدة ترفعك عند ربك.",
+                "هنيئاً لك ثباتك يا {name}! لقد قطعت شوطاً جميلاً يشهد بصدق عزيمتك. اقرأ ما حفظته في صلواتك ونوافلك، فالصلاة بالمحفوظ أعظم سر لرسوخه في الصدر.",
+                "زادك الله توفيقاً يا {name}! لا تقارن سرعتك بغيرك، بل قارن نفسك اليوم بنفسك بالأمس؛ فأنت في سباق شريف مع ذاتك نحو إتقان كلام الله.",
+                "يا {name}، إن الله إذا أحب عبداً فتح له باب القرآن ويسّره له. اشكر الله على هذا الاصطفاء العظيم، وتدبّر معاني الآيات فإن الفهم مفتاح الحفظ المتين.",
+                "يا {name}، تذكّر تاج الوقار الذي ينتظر والديك بفضل الله ثم بفضل حفظك. اجعل هذه المرحلة هديةً من قلبك لوالديك وزاداً لك يوم القيامة.",
+                "ثبّتك الله يا {name}! حين تصادفك آيات متشابهة، ابتسم وكررها بهدوء؛ فالمواضع التي تبذل فيها جهداً إضافياً تصبح أرسخ ما في حفظك.",
+                "أكرمك الله يا {name}! قال تعالى: ﴿ولقد يسّرنا القرآن للذكر فهل من مدّكر﴾. أقبل على هذه المرحلة بشوق وحب، واسأل الله أن يجعلك من أهل القرآن العاملين به."
+            ];
+
+            // =================================================================
+            // 2. APPLICATION STATE
+            // =================================================================
+            let store = {
+                activePlanId: null,
+                plans: []
+            };
+            let setupMode = 'create'; // 'create' | 'edit'
+
+            // Mushaf & Audio State
+            const mushafPageCache = {};
+            const mushafAudio = new Audio();
+            let currentMushafPage = 1;
+            let currentPageAyahs = [];
+            let currentAyahIdx = -1;
+            let isAudioPlaying = false;
+            let repeatTarget = 1;
+            let currentRepeatCount = 1;
+            let usingAudioFallback = false;
+
+            // =================================================================
+            // 3. DOM REFERENCES
+            // =================================================================
+            const activationScreen = document.getElementById('activationScreen');
+            const setupScreen = document.getElementById('setupScreen');
+            const trackerScreen = document.getElementById('trackerScreen');
+
+            // Activation
+            const activationForm = document.getElementById('activationForm');
+            const activationCodeInput = document.getElementById('activationCodeInput');
+            const activationErrorBox = document.getElementById('activationErrorBox');
+            const activationSuccessBox = document.getElementById('activationSuccessBox');
+
+            // Setup
+            const setupBadgeTitle = document.getElementById('setupBadgeTitle');
+            const setupForm = document.getElementById('setupForm');
+            const inputName = document.getElementById('inputName');
+            const inputAge = document.getElementById('inputAge');
+            const inputScope = document.getElementById('inputScope');
+            const inputRate = document.getElementById('inputRate');
+            const inputStartDate = document.getElementById('inputStartDate');
+            const setupPreviewText = document.getElementById('setupPreviewText');
+            const setupSubmitBtn = document.getElementById('setupSubmitBtn');
+            const cancelSetupBtn = document.getElementById('cancelSetupBtn');
+
+            // Tracker & Multi-Plan
+            const plansCountBadge = document.getElementById('plansCountBadge');
+            const planSwitcherPills = document.getElementById('planSwitcherPills');
+            const addNewPlanBtn = document.getElementById('addNewPlanBtn');
+            const deletePlanBtn = document.getElementById('deletePlanBtn');
+
+            const trackerLearnerName = document.getElementById('trackerLearnerName');
+            const trackerPlanBadge = document.getElementById('trackerPlanBadge');
+            const overallDaysText = document.getElementById('overallDaysText');
+            const overallPercentText = document.getElementById('overallPercentText');
+            const overallProgressBar = document.getElementById('overallProgressBar');
+            const printStageBtn = document.getElementById('printStageBtn');
+            const editPlanBtn = document.getElementById('editPlanBtn');
+
+            const stageRangeLabel = document.getElementById('stageRangeLabel');
+            const stageTabsContainer = document.getElementById('stageTabsContainer');
+            const encouragementBadge = document.getElementById('encouragementBadge');
+            const encouragementText = document.getElementById('encouragementText');
+            const stageCompleteBanner = document.getElementById('stageCompleteBanner');
+            const stageCompleteMessage = document.getElementById('stageCompleteMessage');
+            const daysListContainer = document.getElementById('daysListContainer');
+
+            const stageNotesTitle = document.getElementById('stageNotesTitle');
+            const stageNotesTextarea = document.getElementById('stageNotesTextarea');
+            const notesSavedIndicator = document.getElementById('notesSavedIndicator');
+            const prevStageBtn = document.getElementById('prevStageBtn');
+            const nextStageBtn = document.getElementById('nextStageBtn');
+
+            // Delete Confirmation Modal
+            const deleteConfirmModal = document.getElementById('deleteConfirmModal');
+            const deleteConfirmText = document.getElementById('deleteConfirmText');
+            const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+            const cancelDeleteBtn = document.getElementById('cancelDeleteBtn');
+
+            // Mushaf Modal
+            const mushafModal = document.getElementById('mushafModal');
+            const mushafModalTitle = document.getElementById('mushafModalTitle');
+            const mushafModalSubtitle = document.getElementById('mushafModalSubtitle');
+            const mushafExternalLink = document.getElementById('mushafExternalLink');
+            const mushafMobileExternalLink = document.getElementById('mushafMobileExternalLink');
+            const mushafErrorFallbackLink = document.getElementById('mushafErrorFallbackLink');
+            const closeMushafBtn = document.getElementById('closeMushafBtn');
+            const mushafPrevPageBtn = document.getElementById('mushafPrevPageBtn');
+            const mushafNextPageBtn = document.getElementById('mushafNextPageBtn');
+            const mushafPageIndicator = document.getElementById('mushafPageIndicator');
+            const mushafBodyScroll = document.getElementById('mushafBodyScroll');
+            const mushafLoadingState = document.getElementById('mushafLoadingState');
+            const mushafErrorState = document.getElementById('mushafErrorState');
+            const mushafRetryBtn = document.getElementById('mushafRetryBtn');
+            const mushafPageFrame = document.getElementById('mushafPageFrame');
+            const mushafContentContainer = document.getElementById('mushafContentContainer');
+            const mushafFooterMeta = document.getElementById('mushafFooterMeta');
+
+            // Audio Player Controls
+            const audioStatusText = document.getElementById('audioStatusText');
+            const audioPlayPauseBtn = document.getElementById('audioPlayPauseBtn');
+            const audioPlayIcon = document.getElementById('audioPlayIcon');
+            const audioPlayLabel = document.getElementById('audioPlayLabel');
+            const audioPrevAyahBtn = document.getElementById('audioPrevAyahBtn');
+            const audioNextAyahBtn = document.getElementById('audioNextAyahBtn');
+            const repeatButtons = document.querySelectorAll('.repeat-btn');
+
+            // =================================================================
+            // 4. UTILITY FUNCTIONS
+            // =================================================================
+
+            function showToast(message, type = 'success') {
+                const container = document.getElementById('toastContainer');
+                const toast = document.createElement('div');
+                const colorClass = type === 'error'
+                    ? 'bg-red-600 text-white'
+                    : 'bg-emeraldDeep text-white border border-goldWarm';
+                toast.className = `${colorClass} px-4 py-3 rounded-2xl shadow-xl text-sm font-bold text-center animate-fade-up pointer-events-auto`;
+                toast.textContent = message;
+                container.appendChild(toast);
+                setTimeout(() => {
+                    toast.style.opacity = '0';
+                    toast.style.transition = 'opacity 0.3s ease';
+                    setTimeout(() => toast.remove(), 300);
+                }, 2600);
+            }
+
+            function generateId() {
+                return 'plan_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+            }
+
+            function pad3(num) {
+                return String(num).padStart(3, '0');
+            }
+
+            function toArabicIndic(num) {
+                return String(num).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+            }
+
+            function getTodayISO() {
+                const now = new Date();
+                return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+            }
+
+            function addDays(isoDate, days) {
+                const [y, m, d] = isoDate.split('-').map(Number);
+                const date = new Date(y, m - 1, d);
+                date.setDate(date.getDate() + days);
+                return date;
+            }
+
+            function formatArabicDate(dateObj) {
+                try {
+                    return new Intl.DateTimeFormat('ar-EG', {
+                        weekday: 'long',
+                        year: 'numeric',
+                        month: 'short',
+                        day: 'numeric'
+                    }).format(dateObj);
+                } catch (e) {
+                    return dateObj.toLocaleDateString();
+                }
+            }
+
+            function getMushafPage(offset, direction) {
+                if (direction === 'baqara') {
+                    return Math.min(604, Math.max(1, 2 + offset));
+                }
+                return Math.max(1, Math.min(604, 604 - offset));
+            }
+
+            function formatPageRange(startPage, endPage) {
+                if (startPage === endPage) return `ص ${startPage}`;
+                return `ص ${startPage} ← ص ${endPage}`;
+            }
+
+            function computeTotalDays(scopeJuz, rateKey) {
+                const totalPages = SCOPE_PAGES[scopeJuz] || (scopeJuz * 20);
+                const rate = RATE_CONFIG[rateKey] || RATE_CONFIG.half;
+                return Math.ceil(totalPages / rate.pagesPerDay);
+            }
+
+            function calculateDaySchedule(dayIndex, plan) {
+                const { direction, rate, totalPages, startDate } = plan;
+                const dateObj = addDays(startDate, dayIndex);
+                const formattedDate = formatArabicDate(dateObj);
+                const pagesPerDay = RATE_CONFIG[rate].pagesPerDay;
+
+                // 1. New Memorization
+                let newMemText = '';
+                let newMemPage = 1;
+                if (rate === '5lines') {
+                    const pageOffset = Math.floor(dayIndex / 3);
+                    const segment = dayIndex % 3;
+                    const lineLabels = ['السطور 1 – 5', 'السطور 6 – 10', 'السطور 11 – 15'];
+                    newMemPage = getMushafPage(pageOffset, direction);
+                    newMemText = `ص ${newMemPage} (${lineLabels[segment]})`;
+                } else if (rate === 'half') {
+                    const pageOffset = Math.floor(dayIndex / 2);
+                    const segment = dayIndex % 2;
+                    const halfLabel = segment === 0 ? 'النصف الأول (سطر 1–7)' : 'النصف الثاني (سطر 8–15)';
+                    newMemPage = getMushafPage(pageOffset, direction);
+                    newMemText = `ص ${newMemPage} (${halfLabel})`;
+                } else if (rate === 'one') {
+                    newMemPage = getMushafPage(dayIndex, direction);
+                    newMemText = `ص ${newMemPage} (صفحة كاملة)`;
+                } else if (rate === 'two') {
+                    const startOffset = dayIndex * 2;
+                    const endOffset = Math.min(totalPages - 1, startOffset + 1);
+                    const p1 = getMushafPage(startOffset, direction);
+                    const p2 = getMushafPage(endOffset, direction);
+                    newMemPage = p1;
+                    newMemText = p1 === p2 ? `ص ${p1} (صفحة كاملة)` : `ص ${p1} و ص ${p2}`;
+                }
+
+                // 2. Near Review (previous 3 days)
+                let nearReviewText = '';
+                let nearReviewPage = newMemPage;
+                if (dayIndex === 0) {
+                    nearReviewText = 'تثبيت وتكرار حفظ اليوم';
+                    nearReviewPage = newMemPage;
+                } else {
+                    const prevStartDay = Math.max(0, dayIndex - 3);
+                    const prevEndDay = dayIndex - 1;
+                    const startOff = Math.floor(prevStartDay * pagesPerDay);
+                    const endOff = Math.min(
+                        totalPages - 1,
+                        Math.max(startOff, Math.floor(prevEndDay * pagesPerDay + (rate === 'two' ? 1 : 0)))
+                    );
+                    const pStart = getMushafPage(startOff, direction);
+                    const pEnd = getMushafPage(endOff, direction);
+                    nearReviewPage = pStart;
+                    nearReviewText = formatPageRange(pStart, pEnd);
+                }
+
+                // 3. Distant Review
+                let farReviewText = '';
+                let farReviewPage = null;
+                if (dayIndex < 4) {
+                    farReviewText = 'تبدأ من اليوم الخامس';
+                    farReviewPage = null;
+                } else {
+                    const earlierEndDay = dayIndex - 4;
+                    const earlierPagesCount = Math.max(1, Math.floor((earlierEndDay + 1) * pagesPerDay));
+                    const chunkSize = earlierPagesCount <= 15 ? 5 : earlierPagesCount <= 50 ? 7 : 10;
+                    const totalChunks = Math.ceil(earlierPagesCount / chunkSize);
+                    const activeChunk = dayIndex % totalChunks;
+                    const farStartOff = activeChunk * chunkSize;
+                    const farEndOff = Math.min(earlierPagesCount - 1, farStartOff + chunkSize - 1);
+                    const farP1 = getMushafPage(farStartOff, direction);
+                    const farP2 = getMushafPage(farEndOff, direction);
+                    farReviewPage = farP1;
+                    farReviewText = formatPageRange(farP1, farP2);
+                }
+
+                return {
+                    dayIndex,
+                    dayNumber: dayIndex + 1,
+                    formattedDate,
+                    newMemText,
+                    newMemPage,
+                    nearReviewText,
+                    nearReviewPage,
+                    farReviewText,
+                    farReviewPage
+                };
+            }
+
+            // =================================================================
+            // 5. LOCALSTORAGE PERSISTENCE & LEGACY MIGRATION
+            // =================================================================
+
+            function getActivationState() {
+                try {
+                    const raw = localStorage.getItem(ACTIVATION_STORAGE_KEY);
+                    if (!raw) return null;
+                    const parsed = JSON.parse(raw);
+                    return (parsed && parsed.activated === true && parsed.code) ? parsed : null;
+                } catch (e) {
+                    return null;
+                }
+            }
+
+            function saveActivationState(code) {
+                try {
+                    localStorage.setItem(ACTIVATION_STORAGE_KEY, JSON.stringify({
+                        activated: true,
+                        code,
+                        activatedAt: new Date().toISOString()
+                    }));
+                } catch (e) {
+                    console.error('Error saving activation:', e);
+                }
+            }
+
+            function loadStore() {
+                try {
+                    const raw = localStorage.getItem(MULTI_PLANS_STORAGE_KEY);
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (parsed && Array.isArray(parsed.plans)) {
+                            return parsed;
+                        }
+                    }
+
+                    // Migrate legacy single-plan data if available
+                    const legacyRaw = localStorage.getItem(LEGACY_PLAN_STORAGE_KEY);
+                    if (legacyRaw) {
+                        const legacy = JSON.parse(legacyRaw);
+                        if (legacy && legacy.plan && legacy.plan.name) {
+                            const migratedId = generateId();
+                            const migratedPlan = {
+                                id: migratedId,
+                                name: legacy.plan.name,
+                                age: legacy.plan.age || null,
+                                scopeJuz: legacy.plan.scopeJuz || 30,
+                                totalPages: SCOPE_PAGES[legacy.plan.scopeJuz] || legacy.plan.totalPages || 604,
+                                direction: legacy.plan.direction || 'baqara',
+                                rate: legacy.plan.rate || 'half',
+                                startDate: legacy.plan.startDate || getTodayISO(),
+                                totalDays: legacy.plan.totalDays || computeTotalDays(legacy.plan.scopeJuz || 30, legacy.plan.rate || 'half'),
+                                totalStages: legacy.plan.totalStages || 1,
+                                currentStage: legacy.currentStage || 0,
+                                completedDays: legacy.completedDays || {},
+                                ratings: legacy.ratings || {},
+                                stageNotes: legacy.stageNotes || {}
+                            };
+                            const newStore = { activePlanId: migratedId, plans: [migratedPlan] };
+                            localStorage.setItem(MULTI_PLANS_STORAGE_KEY, JSON.stringify(newStore));
+                            return newStore;
+                        }
+                    }
+                } catch (e) {
+                    console.error('Error loading store:', e);
+                }
+                return { activePlanId: null, plans: [] };
+            }
+
+            function saveStore() {
+                try {
+                    localStorage.setItem(MULTI_PLANS_STORAGE_KEY, JSON.stringify(store));
+                } catch (e) {
+                    console.error('Error saving store:', e);
+                }
+            }
+
+            function getActivePlan() {
+                if (!store.plans.length) return null;
+                let plan = store.plans.find(p => p.id === store.activePlanId);
+                if (!plan) {
+                    plan = store.plans[0];
+                    store.activePlanId = plan.id;
+                    saveStore();
+                }
+                return plan;
+            }
+
+            // =================================================================
+            // 6. SCREEN ROUTING
+            // =================================================================
+
+            function showScreen(screenName) {
+                activationScreen.classList.add('hidden');
+                setupScreen.classList.add('hidden');
+                trackerScreen.classList.add('hidden');
+
+                if (screenName === 'activation') {
+                    activationScreen.classList.remove('hidden');
+                } else if (screenName === 'setup') {
+                    setupScreen.classList.remove('hidden');
+                    populateSetupForm();
+                } else if (screenName === 'tracker') {
+                    trackerScreen.classList.remove('hidden');
+                    renderTracker();
+                }
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            // =================================================================
+            // 7. ACTIVATION SCREEN LOGIC
+            // =================================================================
+
+            activationForm.addEventListener('submit', function (e) {
+                e.preventDefault();
+                activationErrorBox.classList.add('hidden');
+                activationSuccessBox.classList.add('hidden');
+
+                const entered = activationCodeInput.value.trim().toUpperCase();
+                const isValid = VALID_CODES.some(code => code.toUpperCase() === entered);
+
+                if (!entered || !isValid) {
+                    activationErrorBox.classList.remove('hidden');
+                    activationCodeInput.focus();
+                    return;
+                }
+
+                saveActivationState(entered);
+                activationSuccessBox.classList.remove('hidden');
+                activationCodeInput.disabled = true;
+
+                setTimeout(() => {
+                    activationCodeInput.disabled = false;
+                    store = loadStore();
+                    if (store.plans.length > 0) {
+                        showScreen('tracker');
+                    } else {
+                        setupMode = 'create';
+                        showScreen('setup');
+                    }
+                }, 850);
+            });
+
+            activationCodeInput.addEventListener('input', () => {
+                activationErrorBox.classList.add('hidden');
+            });
+
+            // =================================================================
+            // 8. PLAN SETUP LOGIC (CREATE & EDIT)
+            // =================================================================
+
+            function updateSetupPreview() {
+                const scopeJuz = parseInt(inputScope.value, 10) || 30;
+                const rateKey = inputRate.value;
+                const totalDays = computeTotalDays(scopeJuz, rateKey);
+                const totalStages = Math.ceil(totalDays / DAYS_PER_STAGE);
+                setupPreviewText.textContent = `${totalDays} يوم • ${totalStages} مرحلة`;
+            }
+
+            function populateSetupForm() {
+                const activePlan = getActivePlan();
+                if (setupMode === 'edit' && activePlan) {
+                    setupBadgeTitle.textContent = `⚙️ تعديل خطة: ${activePlan.name}`;
+                    setupSubmitBtn.innerHTML = '<span>حفظ التعديلات</span><span>✓</span>';
+                    inputName.value = activePlan.name || '';
+                    inputAge.value = activePlan.age || '';
+                    inputScope.value = String(activePlan.scopeJuz || 30);
+                    inputRate.value = activePlan.rate || 'half';
+                    inputStartDate.value = activePlan.startDate || getTodayISO();
+                    const dirRadio = document.querySelector(`input[name="direction"][value="${activePlan.direction}"]`);
+                    if (dirRadio) dirRadio.checked = true;
+                } else {
+                    setupBadgeTitle.textContent = '✨ إعداد خطة حفظ جديدة';
+                    setupSubmitBtn.innerHTML = '<span>إنشاء كراسة المتابعة</span><span>✨</span>';
+                    inputName.value = '';
+                    inputAge.value = '';
+                    inputScope.value = '30';
+                    inputRate.value = 'half';
+                    inputStartDate.value = getTodayISO();
+                    const dirRadio = document.querySelector('input[name="direction"][value="baqara"]');
+                    if (dirRadio) dirRadio.checked = true;
+                }
+
+                if (store.plans.length > 0) {
+                    cancelSetupBtn.classList.remove('hidden');
+                } else {
+                    cancelSetupBtn.classList.add('hidden');
+                }
+                updateSetupPreview();
+            }
+
+            inputScope.addEventListener('change', updateSetupPreview);
+            inputRate.addEventListener('change', updateSetupPreview);
+
+            cancelSetupBtn.addEventListener('click', () => {
+                if (store.plans.length > 0) showScreen('tracker');
+            });
+
+            setupForm.addEventListener('submit', function (e) {
+                e.preventDefault();
+                const name = inputName.value.trim();
+                if (!name) {
+                    showToast('من فضلك أدخل اسم الحافظ أولاً', 'error');
+                    inputName.focus();
+                    return;
+                }
+
+                const ageVal = inputAge.value.trim();
+                const scopeJuz = parseInt(inputScope.value, 10) || 30;
+                const totalPages = SCOPE_PAGES[scopeJuz] || (scopeJuz * 20);
+                const direction = document.querySelector('input[name="direction"]:checked').value;
+                const rate = inputRate.value;
+                const startDate = inputStartDate.value || getTodayISO();
+                const totalDays = computeTotalDays(scopeJuz, rate);
+                const totalStages = Math.ceil(totalDays / DAYS_PER_STAGE);
+
+                if (setupMode === 'edit' && getActivePlan()) {
+                    const active = getActivePlan();
+                    active.name = name;
+                    active.age = ageVal ? parseInt(ageVal, 10) : null;
+                    active.scopeJuz = scopeJuz;
+                    active.totalPages = totalPages;
+                    active.direction = direction;
+                    active.rate = rate;
+                    active.startDate = startDate;
+                    active.totalDays = totalDays;
+                    active.totalStages = totalStages;
+                    if (active.currentStage >= totalStages) {
+                        active.currentStage = Math.max(0, totalStages - 1);
+                    }
+                    saveStore();
+                    showScreen('tracker');
+                    showToast(`تم تحديث خطة ${name} بنجاح ✓`, 'success');
+                } else {
+                    const newPlan = {
+                        id: generateId(),
+                        name,
+                        age: ageVal ? parseInt(ageVal, 10) : null,
+                        scopeJuz,
+                        totalPages,
+                        direction,
+                        rate,
+                        startDate,
+                        totalDays,
+                        totalStages,
+                        currentStage: 0,
+                        completedDays: {},
+                        ratings: {},
+                        stageNotes: {}
+                    };
+                    store.plans.push(newPlan);
+                    store.activePlanId = newPlan.id;
+                    saveStore();
+                    showScreen('tracker');
+                    showToast(`مبارك يا ${name}! تم إنشاء الخطة بنجاح ✨`, 'success');
+                }
+            });
+
+            // =================================================================
+            // 9. TRACKER RENDERING & MULTI-PLAN MANAGEMENT
+            // =================================================================
+
+            function getStageStats(plan, stageIdx) {
+                const totalDays = plan.totalDays;
+                const startDay = stageIdx * DAYS_PER_STAGE;
+                const endDay = Math.min(totalDays, startDay + DAYS_PER_STAGE);
+                const daysCount = endDay - startDay;
+                let doneCount = 0;
+
+                for (let d = startDay; d < endDay; d++) {
+                    if (plan.completedDays[d]) doneCount++;
+                }
+
+                return {
+                    startDay,
+                    endDay,
+                    daysCount,
+                    doneCount,
+                    isComplete: daysCount > 0 && doneCount === daysCount
+                };
+            }
+
+            function renderPlanSwitcher() {
+                plansCountBadge.textContent = store.plans.length;
+                const active = getActivePlan();
+                const frag = document.createDocumentFragment();
+
+                store.plans.forEach(p => {
+                    const isActive = active && p.id === active.id;
+                    const completedCount = Object.keys(p.completedDays || {}).filter(k => Number(k) < p.totalDays && p.completedDays[k]).length;
+                    const pct = p.totalDays > 0 ? Math.min(100, Math.round((completedCount / p.totalDays) * 100)) : 0;
+
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.dataset.planId = p.id;
+                    btn.className = `shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2 border ${
+                        isActive
+                            ? 'bg-emeraldDeep text-white border-emeraldDeep shadow-sm'
+                            : 'bg-ivoryBg text-gray-700 border-goldWarm/30 hover:border-goldWarm'
+                    }`;
+                    btn.innerHTML = `
+                        <span>👤 ${p.name}</span>
+                        <span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold ${
+                            isActive ? 'bg-goldWarm/30 text-goldLight' : 'bg-goldLight text-goldDark'
+                        }">${pct}%</span>
+                    `;
+                    frag.appendChild(btn);
+                });
+
+                planSwitcherPills.innerHTML = '';
+                planSwitcherPills.appendChild(frag);
+            }
+
+            function renderTracker() {
+                const plan = getActivePlan();
+                if (!plan) {
+                    setupMode = 'create';
+                    showScreen('setup');
+                    return;
+                }
+
+                if (plan.currentStage >= plan.totalStages) {
+                    plan.currentStage = Math.max(0, plan.totalStages - 1);
+                }
+
+                renderPlanSwitcher();
+
+                trackerLearnerName.textContent = `الحافظ: ${plan.name}`;
+                const scopeLabel = plan.scopeJuz === 30 ? 'المصحف كاملاً' : plan.scopeJuz === 1 ? 'جزء واحد' : `${plan.scopeJuz} أجزاء`;
+                const dirLabel = plan.direction === 'baqara' ? 'من سورة البقرة' : 'من سورة الناس';
+                const rateLabel = RATE_CONFIG[plan.rate].label;
+                const ageChunk = plan.age ? `<span>•</span><span>${plan.age} سنة</span>` : '';
+
+                trackerPlanBadge.innerHTML = `
+                    <span>📘 ${scopeLabel}</span>
+                    <span>•</span>
+                    <span>🧭 ${dirLabel}</span>
+                    <span>•</span>
+                    <span>⚡ ${rateLabel}</span>
+                    ${ageChunk}
+                `;
+
+                renderOverallProgress(plan);
+                renderStageTabs(plan);
+                renderActiveStage(plan);
+            }
+
+            function renderOverallProgress(plan) {
+                const totalDays = plan.totalDays;
+                let completedCount = 0;
+                for (let d = 0; d < totalDays; d++) {
+                    if (plan.completedDays[d]) completedCount++;
+                }
+                const percent = totalDays > 0 ? Math.min(100, Math.round((completedCount / totalDays) * 100)) : 0;
+
+                overallDaysText.textContent = `${completedCount} / ${totalDays} يوم`;
+                overallPercentText.textContent = `${percent}%`;
+                overallProgressBar.style.width = `${percent}%`;
+            }
+
+            function renderStageTabs(plan) {
+                const totalStages = plan.totalStages;
+                const activeIdx = plan.currentStage;
+                const frag = document.createDocumentFragment();
+
+                for (let s = 0; s < totalStages; s++) {
+                    const stats = getStageStats(plan, s);
+                    const isActive = s === activeIdx;
+
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.dataset.stage = s;
+                    btn.className = `shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 border ${
+                        isActive
+                            ? 'bg-emeraldDeep text-white border-emeraldDeep shadow-sm'
+                            : stats.isComplete
+                                ? 'bg-emeraldSoft text-emeraldDeep border-emeraldDeep/30 hover:bg-emeraldSoft/80'
+                                : 'bg-ivoryBg text-gray-700 border-goldWarm/30 hover:border-goldWarm'
+                    }`;
+
+                    const checkIcon = stats.isComplete
+                        ? `<span class="${isActive ? 'text-goldLight' : 'text-emeraldDeep'} font-extrabold">✓</span>`
+                        : '';
+                    btn.innerHTML = `<span>المرحلة ${s + 1}</span>${checkIcon}`;
+                    frag.appendChild(btn);
+                }
+
+                stageTabsContainer.innerHTML = '';
+                stageTabsContainer.appendChild(frag);
+
+                const activeTab = stageTabsContainer.querySelector(`button[data-stage="${activeIdx}"]`);
+                if (activeTab) {
+                    activeTab.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+                }
+
+                prevStageBtn.disabled = activeIdx <= 0;
+                nextStageBtn.disabled = activeIdx >= totalStages - 1;
+            }
+
+            function renderActiveStage(plan) {
+                const sIdx = plan.currentStage;
+                const stageNum = sIdx + 1;
+                const stats = getStageStats(plan, sIdx);
+
+                stageRangeLabel.textContent = `الأيام ${stats.startDay + 1} – ${stats.endDay} (${stats.doneCount}/${stats.daysCount})`;
+
+                encouragementBadge.textContent = `✨ الكلمة التشجيعية للمرحلة ${stageNum}`;
+                const rawMsg = STAGE_MESSAGES[sIdx % STAGE_MESSAGES.length];
+                encouragementText.textContent = rawMsg.replace(/\{name\}/g, plan.name);
+
+                if (stats.isComplete) {
+                    stageCompleteBanner.classList.remove('hidden');
+                    stageCompleteMessage.textContent = `🎉 ما شاء الله تبارك الله يا ${plan.name}! أتممت المرحلة ${stageNum} كاملة بنجاح، بارك الله في همتك وثبّت حفظك!`;
+                } else {
+                    stageCompleteBanner.classList.add('hidden');
+                }
+
+                const frag = document.createDocumentFragment();
+                for (let d = stats.startDay; d < stats.endDay; d++) {
+                    const dayInfo = calculateDaySchedule(d, plan);
+                    const isDone = Boolean(plan.completedDays[d]);
+                    const rating = plan.ratings[d] || '';
+
+                    const card = document.createElement('article');
+                    card.className = `rounded-2xl p-4 sm:p-5 transition-all duration-200 print-break-avoid print-clean-card border-2 ${
+                        isDone
+                            ? 'bg-emeraldSoft/60 border-emeraldDeep shadow-sm'
+                            : 'bg-white border-goldWarm/25 shadow-sm hover:border-goldWarm/60'
+                    }`;
+
+                    const farBadgeInteractive = dayInfo.farReviewPage
+                        ? `data-open-page="${dayInfo.farReviewPage}" class="text-right p-3 rounded-xl bg-gray-50 hover:bg-goldLight/50 border border-gray-200 hover:border-goldWarm transition cursor-pointer group"`
+                        : `class="text-right p-3 rounded-xl bg-gray-50 border border-gray-200 opacity-80"`;
+
+                    card.innerHTML = `
+                        <!-- Card Top Row -->
+                        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 mb-3 border-b ${isDone ? 'border-emeraldDeep/20' : 'border-gray-100'}">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl flex items-center justify-center font-extrabold text-sm shrink-0 ${
+                                    isDone
+                                        ? 'bg-emeraldDeep text-white'
+                                        : 'bg-goldLight text-emeraldDeep border border-goldWarm/40'
+                                }">
+                                    ${dayInfo.dayNumber}
+                                </div>
+                                <div>
+                                    <h3 class="font-bold text-base text-emeraldDeep">اليوم ${dayInfo.dayNumber}</h3>
+                                    <p class="text-xs text-gray-500">${dayInfo.formattedDate}</p>
+                                </div>
+                            </div>
+
+                            <button
+                                type="button"
+                                data-action="toggle-done"
+                                data-day="${d}"
+                                class="px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition transform active:scale-95 flex items-center gap-1.5 shadow-sm ${
+                                    isDone
+                                        ? 'bg-emeraldDeep text-white hover:bg-emeraldMid'
+                                        : 'bg-ivoryBg text-emeraldDeep border-2 border-emeraldDeep/30 hover:bg-emeraldSoft'
+                                }"
+                            >
+                                <span>تم الإنجاز ✓</span>
+                            </button>
+                        </div>
+
+                        <!-- Prominent Open Mushaf & Listen Button -->
+                        <button
+                            type="button"
+                            data-open-page="${dayInfo.newMemPage}"
+                            class="w-full mb-3.5 py-2.5 px-4 rounded-xl bg-gradient-to-l from-emeraldDeep to-emeraldMid hover:from-emeraldMid hover:to-emeraldDeep text-white font-bold text-xs sm:text-sm shadow-sm transition transform active:scale-[0.99] flex items-center justify-center gap-2 no-print"
+                        >
+                            <span>📖</span>
+                            <span>افتح المصحف واستمع للورد (ص ${dayInfo.newMemPage})</span>
+                            <span>🎧</span>
+                        </button>
+
+                        <!-- Clickable Memorization & Review Badges -->
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-3.5">
+                            <button
+                                type="button"
+                                data-open-page="${dayInfo.newMemPage}"
+                                class="text-right p-3 rounded-xl bg-white/95 hover:bg-emeraldSoft/70 border border-emeraldDeep/25 hover:border-emeraldDeep transition cursor-pointer group"
+                            >
+                                <div class="flex items-center justify-between text-[11px] font-bold text-emeraldMid mb-0.5">
+                                    <span>📖 الحفظ الجديد</span>
+                                    <span class="opacity-60 group-hover:opacity-100 no-print">افتح ↗</span>
+                                </div>
+                                <div class="text-sm font-extrabold text-emeraldDeep">${dayInfo.newMemText}</div>
+                            </button>
+
+                            <button
+                                type="button"
+                                data-open-page="${dayInfo.nearReviewPage}"
+                                class="text-right p-3 rounded-xl bg-ivoryBg/95 hover:bg-goldLight/60 border border-goldWarm/35 hover:border-goldWarm transition cursor-pointer group"
+                            >
+                                <div class="flex items-center justify-between text-[11px] font-bold text-goldDark mb-0.5">
+                                    <span>🔁 المراجعة القريبة</span>
+                                    <span class="opacity-60 group-hover:opacity-100 no-print">افتح ↗</span>
+                                </div>
+                                <div class="text-sm font-bold text-gray-800">${dayInfo.nearReviewText}</div>
+                            </button>
+
+                            <${dayInfo.farReviewPage ? 'button type="button"' : 'div'} ${farBadgeInteractive}>
+                                <div class="flex items-center justify-between text-[11px] font-bold text-gray-500 mb-0.5">
+                                    <span>📚 المراجعة البعيدة</span>
+                                    ${dayInfo.farReviewPage ? '<span class="opacity-60 group-hover:opacity-100 no-print">افتح ↗</span>' : ''}
+                                </div>
+                                <div class="text-sm font-bold text-gray-700">${dayInfo.farReviewText}</div>
+                            </${dayInfo.farReviewPage ? 'button' : 'div'}>
+                        </div>
+
+                        <!-- Self-Evaluation Pills -->
+                        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t ${isDone ? 'border-emeraldDeep/15' : 'border-gray-100'}">
+                            <span class="text-xs font-bold text-gray-500">التقييم الذاتي:</span>
+                            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                                <button
+                                    type="button"
+                                    data-action="rate"
+                                    data-day="${d}"
+                                    data-value="excellent"
+                                    class="px-3 py-1.5 rounded-full text-xs font-bold transition border ${
+                                        rating === 'excellent'
+                                            ? 'bg-emeraldDeep text-white border-emeraldDeep shadow-sm'
+                                            : 'bg-white text-gray-600 border-gray-200 hover:border-emeraldDeep/50'
+                                    }"
+                                >
+                                    ممتاز ⭐
+                                </button>
+                                <button
+                                    type="button"
+                                    data-action="rate"
+                                    data-day="${d}"
+                                    data-value="very_good"
+                                    class="px-3 py-1.5 rounded-full text-xs font-bold transition border ${
+                                        rating === 'very_good'
+                                            ? 'bg-goldWarm text-white border-goldWarm shadow-sm'
+                                            : 'bg-white text-gray-600 border-gray-200 hover:border-goldWarm'
+                                    }"
+                                >
+                                    جيد جداً 👍
+                                </button>
+                                <button
+                                    type="button"
+                                    data-action="rate"
+                                    data-day="${d}"
+                                    data-value="needs_review"
+                                    class="px-3 py-1.5 rounded-full text-xs font-bold transition border ${
+                                        rating === 'needs_review'
+                                            ? 'bg-orange-500 text-white border-orange-500 shadow-sm'
+                                            : 'bg-white text-gray-600 border-gray-200 hover:border-orange-400'
+                                    }"
+                                >
+                                    يحتاج مراجعة 🔄
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    frag.appendChild(card);
+                }
+
+                daysListContainer.innerHTML = '';
+                daysListContainer.appendChild(frag);
+
+                stageNotesTitle.innerHTML = `<span>✍️</span><span>ملاحظات وتأملات المرحلة ${stageNum}</span>`;
+                stageNotesTextarea.value = plan.stageNotes[sIdx] || '';
+            }
+
+            // =================================================================
+            // 10. TRACKER & MULTI-PLAN EVENTS
+            // =================================================================
+
+            planSwitcherPills.addEventListener('click', (e) => {
+                const pill = e.target.closest('button[data-plan-id]');
+                if (!pill) return;
+                const targetId = pill.dataset.planId;
+                if (targetId === store.activePlanId) return;
+                store.activePlanId = targetId;
+                saveStore();
+                renderTracker();
+            });
+
+            addNewPlanBtn.addEventListener('click', () => {
+                setupMode = 'create';
+                showScreen('setup');
+            });
+
+            editPlanBtn.addEventListener('click', () => {
+                setupMode = 'edit';
+                showScreen('setup');
+            });
+
+            deletePlanBtn.addEventListener('click', () => {
+                const active = getActivePlan();
+                if (!active) return;
+                deleteConfirmText.textContent = `هل أنت متأكد من حذف خطة "${active.name}" وجميع أيام الإنجاز والملاحظات المسجلة بها؟`;
+                deleteConfirmModal.classList.remove('hidden');
+            });
+
+            cancelDeleteBtn.addEventListener('click', () => {
+                deleteConfirmModal.classList.add('hidden');
+            });
+
+            confirmDeleteBtn.addEventListener('click', () => {
+                const active = getActivePlan();
+                if (!active) return;
+                const deletedName = active.name;
+                store.plans = store.plans.filter(p => p.id !== active.id);
+                store.activePlanId = store.plans.length ? store.plans[0].id : null;
+                saveStore();
+                deleteConfirmModal.classList.add('hidden');
+                showToast(`تم حذف خطة "${deletedName}"`, 'success');
+
+                if (store.plans.length === 0) {
+                    setupMode = 'create';
+                    showScreen('setup');
+                } else {
+                    renderTracker();
+                }
+            });
+
+            stageTabsContainer.addEventListener('click', (e) => {
+                const tab = e.target.closest('button[data-stage]');
+                if (!tab) return;
+                const plan = getActivePlan();
+                const targetStage = parseInt(tab.dataset.stage, 10);
+                if (!plan || targetStage === plan.currentStage) return;
+                plan.currentStage = targetStage;
+                saveStore();
+                renderStageTabs(plan);
+                renderActiveStage(plan);
+            });
+
+            function switchStage(delta) {
+                const plan = getActivePlan();
+                if (!plan) return;
+                const next = Math.max(0, Math.min(plan.totalStages - 1, plan.currentStage + delta));
+                if (next === plan.currentStage) return;
+                plan.currentStage = next;
+                saveStore();
+                renderStageTabs(plan);
+                renderActiveStage(plan);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            prevStageBtn.addEventListener('click', () => switchStage(-1));
+            nextStageBtn.addEventListener('click', () => switchStage(1));
+
+            daysListContainer.addEventListener('click', (e) => {
+                // 1. Open Mushaf Modal if user clicked the Wird button or any page badge
+                const pageTrigger = e.target.closest('[data-open-page]');
+                if (pageTrigger) {
+                    const pageNum = parseInt(pageTrigger.dataset.openPage, 10);
+                    if (pageNum >= 1 && pageNum <= 604) {
+                        openMushafModal(pageNum);
+                    }
+                    return;
+                }
+
+                // 2. Toggle Done or Rating
+                const btn = e.target.closest('button[data-action]');
+                if (!btn) return;
+                const plan = getActivePlan();
+                if (!plan) return;
+
+                const action = btn.dataset.action;
+                const dayIdx = parseInt(btn.dataset.day, 10);
+
+                if (action === 'toggle-done') {
+                    const wasDone = Boolean(plan.completedDays[dayIdx]);
+                    if (wasDone) {
+                        delete plan.completedDays[dayIdx];
+                    } else {
+                        plan.completedDays[dayIdx] = true;
+                    }
+                    saveStore();
+                    renderPlanSwitcher();
+                    renderOverallProgress(plan);
+                    renderStageTabs(plan);
+                    renderActiveStage(plan);
+
+                    if (!wasDone) {
+                        const stats = getStageStats(plan, plan.currentStage);
+                        if (stats.isComplete) {
+                            showToast(`🎉 مبارك يا ${plan.name}! أتممت المرحلة ${plan.currentStage + 1} كاملة!`, 'success');
+                        }
+                    }
+                } else if (action === 'rate') {
+                    const val = btn.dataset.value;
+                    if (plan.ratings[dayIdx] === val) {
+                        delete plan.ratings[dayIdx];
+                    } else {
+                        plan.ratings[dayIdx] = val;
+                    }
+                    saveStore();
+                    renderActiveStage(plan);
+                }
+            });
+
+            let notesTimer = null;
+            stageNotesTextarea.addEventListener('input', () => {
+                const plan = getActivePlan();
+                if (!plan) return;
+                plan.stageNotes[plan.currentStage] = stageNotesTextarea.value;
+                saveStore();
+                notesSavedIndicator.textContent = 'جاري الحفظ...';
+                clearTimeout(notesTimer);
+                notesTimer = setTimeout(() => {
+                    notesSavedIndicator.textContent = 'تم الحفظ ✓';
+                }, 400);
+            });
+
+            printStageBtn.addEventListener('click', () => window.print());
+
+            // =================================================================
+            // 11. INTERACTIVE MUSHAF VIEWER & AL-HUSARY AUDIO ENGINE
+            // =================================================================
+
+            function stopAudioPlayback() {
+                mushafAudio.pause();
+                mushafAudio.removeAttribute('src');
+                mushafAudio.load();
+                isAudioPlaying = false;
+                currentAyahIdx = -1;
+                currentRepeatCount = 1;
+                usingAudioFallback = false;
+                updateAudioUI();
+                clearAyahHighlights();
+            }
+
+            function clearAyahHighlights() {
+                mushafContentContainer.querySelectorAll('.ayah-active').forEach(el => {
+                    el.classList.remove('ayah-active');
+                });
+            }
+
+            function updateAudioUI() {
+                if (isAudioPlaying) {
+                    audioPlayIcon.textContent = '⏸';
+                    audioPlayLabel.textContent = 'إيقاف مؤقت';
+                } else {
+                    audioPlayIcon.textContent = '▶';
+                    audioPlayLabel.textContent = currentAyahIdx >= 0 ? 'استكمال القراءة' : 'تشغيل الصفحة';
+                }
+
+                audioPrevAyahBtn.disabled = currentPageAyahs.length === 0 || currentAyahIdx <= 0;
+                audioNextAyahBtn.disabled = currentPageAyahs.length === 0 || currentAyahIdx >= currentPageAyahs.length - 1;
+            }
+
+            function playAyahAtIndex(idx, resetRepeat = true) {
+                if (!currentPageAyahs.length || idx < 0 || idx >= currentPageAyahs.length) {
+                    stopAudioPlayback();
+                    return;
+                }
+
+                currentAyahIdx = idx;
+                if (resetRepeat) currentRepeatCount = 1;
+                usingAudioFallback = false;
+
+                const ayah = currentPageAyahs[idx];
+                const surahNum = ayah.surah.number;
+                const ayahInSurah = ayah.numberInSurah;
+
+                // Highlight active ayah & scroll smoothly
+                clearAyahHighlights();
+                const span = mushafContentContainer.querySelector(`span[data-ayah-idx="${idx}"]`);
+                if (span) {
+                    span.classList.add('ayah-active');
+                    span.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+
+                const repeatInfo = repeatTarget > 1 ? ` (تكرار ${currentRepeatCount}/${repeatTarget})` : '';
+                audioStatusText.textContent = `جاري تلاوة ${ayah.surah.name} — آية ${toArabicIndic(ayahInSurah)}${repeatInfo}`;
+
+                // Primary EveryAyah URL for Sheikh Al-Husary Al-Mu'allim
+                const primaryUrl = `https://everyayah.com/data/Husary_Muallim_128kbps/${pad3(surahNum)}${pad3(ayahInSurah)}.mp3`;
+                mushafAudio.src = primaryUrl;
+                isAudioPlaying = true;
+                updateAudioUI();
+
+                mushafAudio.play().catch(err => {
+                    console.warn('Primary audio play error:', err);
+                });
+            }
+
+            // Automatic fallback on audio error to Islamic Network CDN
+            mushafAudio.addEventListener('error', () => {
+                if (!isAudioPlaying || currentAyahIdx < 0 || currentAyahIdx >= currentPageAyahs.length) return;
+                const ayah = currentPageAyahs[currentAyahIdx];
+
+                if (!usingAudioFallback && ayah && ayah.number) {
+                    usingAudioFallback = true;
+                    const fallbackUrl = `https://cdn.islamic.network/quran/audio/128/ar.husary/${ayah.number}.mp3`;
+                    mushafAudio.src = fallbackUrl;
+                    mushafAudio.play().catch(err => {
+                        console.warn('Fallback audio play error:', err);
+                        isAudioPlaying = false;
+                        audioStatusText.textContent = 'تعذر تشغيل الصوت لهذه الآية، تأكد من اتصال الإنترنت.';
+                        updateAudioUI();
+                    });
+                } else {
+                    isAudioPlaying = false;
+                    audioStatusText.textContent = 'تعذر تحميل الصوت، يرجى المحاولة مرة أخرى.';
+                    updateAudioUI();
+                }
+            });
+
+            // Auto-advance & repeat handling when an ayah finishes
+            mushafAudio.addEventListener('ended', () => {
+                if (!isAudioPlaying) return;
+                if (currentRepeatCount < repeatTarget) {
+                    currentRepeatCount++;
+                    playAyahAtIndex(currentAyahIdx, false);
+                } else if (currentAyahIdx + 1 < currentPageAyahs.length) {
+                    playAyahAtIndex(currentAyahIdx + 1, true);
+                } else {
+                    isAudioPlaying = false;
+                    currentAyahIdx = -1;
+                    currentRepeatCount = 1;
+                    clearAyahHighlights();
+                    audioStatusText.textContent = '✓ أتممت الاستماع لجميع آيات الصفحة';
+                    updateAudioUI();
+                }
+            });
+
+            function openMushafModal(pageNumber) {
+                currentMushafPage = Math.max(1, Math.min(604, pageNumber));
+                mushafModal.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+                loadMushafPage(currentMushafPage);
+            }
+
+            function closeMushafModal() {
+                stopAudioPlayback();
+                mushafModal.classList.add('hidden');
+                document.body.style.overflow = '';
+            }
+
+            async function loadMushafPage(pageNumber) {
+                stopAudioPlayback();
+                currentMushafPage = pageNumber;
+                currentPageAyahs = [];
+
+                const quranComUrl = `https://quran.com/page/${pageNumber}`;
+                mushafModalTitle.textContent = `المصحف الشريف — صفحة ${toArabicIndic(pageNumber)}`;
+                mushafPageIndicator.textContent = `ص ${pageNumber} / 604`;
+                mushafExternalLink.href = quranComUrl;
+                mushafMobileExternalLink.href = quranComUrl;
+                mushafErrorFallbackLink.href = quranComUrl;
+
+                mushafPrevPageBtn.disabled = pageNumber <= 1;
+                mushafNextPageBtn.disabled = pageNumber >= 604;
+                audioStatusText.textContent = 'جاهز للتشغيل — اضغط تشغيل الصفحة أو اختر آية';
+
+                mushafLoadingState.classList.remove('hidden');
+                mushafErrorState.classList.add('hidden');
+                mushafPageFrame.classList.add('hidden');
+
+                try {
+                    let ayahs;
+                    if (mushafPageCache[pageNumber]) {
+                        ayahs = mushafPageCache[pageNumber];
+                    } else {
+                        const res = await fetch(`https://api.alquran.cloud/v1/page/${pageNumber}/quran-uthmani`);
+                        if (!res.ok) throw new Error('API error');
+                        const json = await res.json();
+                        if (!json || json.code !== 200 || !json.data || !Array.isArray(json.data.ayahs)) {
+                            throw new Error('Invalid API payload');
+                        }
+                        ayahs = json.data.ayahs;
+                        mushafPageCache[pageNumber] = ayahs;
+                    }
+
+                    currentPageAyahs = ayahs;
+                    renderMushafAyahs(ayahs, pageNumber);
+                    mushafLoadingState.classList.add('hidden');
+                    mushafPageFrame.classList.remove('hidden');
+                    mushafBodyScroll.scrollTop = 0;
+                    updateAudioUI();
+                } catch (err) {
+                    console.error('Failed to load Mushaf page:', err);
+                    mushafLoadingState.classList.add('hidden');
+                    mushafErrorState.classList.remove('hidden');
+                }
+            }
+
+            function stripLeadingBismillah(text) {
+                // Cleanly remove leading Bismillah from Ayah 1 when displayed in separate header
+                const normalized = text.trim();
+                const bismillahPatterns = [
+                    /^بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ\s*/,
+                    /^بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ\s*/
+                ];
+                for (const regex of bismillahPatterns) {
+                    if (regex.test(normalized)) {
+                        return normalized.replace(regex, '').trim();
+                    }
+                }
+                return normalized;
+            }
+
+            function renderMushafAyahs(ayahs, pageNumber) {
+                mushafContentContainer.innerHTML = '';
+                let currentBlock = null;
+                const surahNamesSet = new Set();
+                let juzNum = null;
+
+                ayahs.forEach((ayah, idx) => {
+                    surahNamesSet.add(ayah.surah.name);
+                    if (!juzNum && ayah.juz) juzNum = ayah.juz;
+
+                    // If this is Ayah 1 of a Surah, render decorative Surah Header & Bismillah
+                    if (ayah.numberInSurah === 1) {
+                        const headerDiv = document.createElement('div');
+                        headerDiv.className = 'my-4 rounded-2xl bg-gradient-to-l from-emeraldDeep via-emeraldMid to-emeraldDeep islamic-pattern border-2 border-goldWarm py-2.5 px-4 text-center shadow-sm';
+                        headerDiv.innerHTML = `<span class="font-amiri text-xl sm:text-2xl font-bold text-goldLight tracking-wide">${ayah.surah.name}</span>`;
+                        mushafContentContainer.appendChild(headerDiv);
+
+                        if (ayah.surah.number !== 1 && ayah.surah.number !== 9) {
+                            const basmalaDiv = document.createElement('div');
+                            basmalaDiv.className = 'font-amiri text-xl sm:text-2xl text-center text-emeraldDeep font-bold my-2';
+                            basmalaDiv.textContent = 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ';
+                            mushafContentContainer.appendChild(basmalaDiv);
+                        }
+                        currentBlock = null;
+                    }
+
+                    if (!currentBlock) {
+                        currentBlock = document.createElement('div');
+                        currentBlock.className = 'mushaf-page-text';
+                        mushafContentContainer.appendChild(currentBlock);
+                    }
+
+                    let displayText = ayah.text;
+                    if (ayah.numberInSurah === 1 && ayah.surah.number !== 1 && ayah.surah.number !== 9) {
+                        displayText = stripLeadingBismillah(displayText);
+                    }
+
+                    const span = document.createElement('span');
+                    span.className = 'ayah-span';
+                    span.dataset.ayahIdx = idx;
+                    span.innerHTML = `${displayText}<span class="ayah-number-ornament">﴿${toArabicIndic(ayah.numberInSurah)}﴾</span> `;
+                    currentBlock.appendChild(span);
+                });
+
+                const surahListStr = Array.from(surahNamesSet).join(' • ');
+                mushafModalSubtitle.textContent = `${surahListStr}${juzNum ? ` — الجزء ${toArabicIndic(juzNum)}` : ''}`;
+                mushafFooterMeta.textContent = `صفحة ${toArabicIndic(pageNumber)} • ${surahListStr}`;
+            }
+
+            // Clicking any ayah in the Mushaf text plays Sheikh Al-Husary from that ayah
+            mushafContentContainer.addEventListener('click', (e) => {
+                const span = e.target.closest('span[data-ayah-idx]');
+                if (!span) return;
+                const idx = parseInt(span.dataset.ayahIdx, 10);
+                playAyahAtIndex(idx, true);
+            });
+
+            // Audio Player Buttons
+            audioPlayPauseBtn.addEventListener('click', () => {
+                if (!currentPageAyahs.length) return;
+                if (isAudioPlaying) {
+                    mushafAudio.pause();
+                    isAudioPlaying = false;
+                    updateAudioUI();
+                } else {
+                    if (currentAyahIdx >= 0 && mushafAudio.src) {
+                        isAudioPlaying = true;
+                        updateAudioUI();
+                        mushafAudio.play().catch(() => playAyahAtIndex(currentAyahIdx, false));
+                    } else {
+                        playAyahAtIndex(0, true);
+                    }
+                }
+            });
+
+            audioPrevAyahBtn.addEventListener('click', () => {
+                if (currentAyahIdx > 0) {
+                    playAyahAtIndex(currentAyahIdx - 1, true);
+                }
+            });
+
+            audioNextAyahBtn.addEventListener('click', () => {
+                if (currentAyahIdx < currentPageAyahs.length - 1) {
+                    playAyahAtIndex(currentAyahIdx + 1, true);
+                }
+            });
+
+            repeatButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    repeatTarget = parseInt(btn.dataset.repeat, 10) || 1;
+                    repeatButtons.forEach(b => {
+                        const active = parseInt(b.dataset.repeat, 10) === repeatTarget;
+                        b.className = `repeat-btn px-2.5 py-1 rounded-lg text-xs font-extrabold transition ${
+                            active ? 'bg-emeraldDeep text-white' : 'text-gray-600 hover:bg-goldLight'
+                        }`;
+                    });
+                });
+            });
+
+            // Mushaf Modal Navigation & Closing
+            mushafPrevPageBtn.addEventListener('click', () => {
+                if (currentMushafPage > 1) loadMushafPage(currentMushafPage - 1);
+            });
+
+            mushafNextPageBtn.addEventListener('click', () => {
+                if (currentMushafPage < 604) loadMushafPage(currentMushafPage + 1);
+            });
+
+            mushafRetryBtn.addEventListener('click', () => loadMushafPage(currentMushafPage));
+            closeMushafBtn.addEventListener('click', closeMushafModal);
+
+            mushafModal.addEventListener('click', (e) => {
+                if (e.target === mushafModal) closeMushafModal();
+            });
+
+            // =================================================================
+            // 12. INITIALIZATION
+            // =================================================================
+            function init() {
+                const activation = getActivationState();
+                store = loadStore();
+
+                if (!activation) {
+                    showScreen('activation');
+                } else if (store.plans.length === 0) {
+                    setupMode = 'create';
+                    showScreen('setup');
+                } else {
+                    showScreen('tracker');
+                }
+            }
+
+            init();
+        })();
+    </script>
+</body>
+                          </html>
